@@ -1,1 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Community Store</title>
+<meta name="description" content="Order fresh fruits and daily items for delivery inside your building. Cash on delivery.">
+<meta name="theme-color" content="#136b43">
+<style>
+  :root{
+    --green:#136b43; --green-2:#0f5636; --green-soft:#e9f5ee; --green-ink:#0b4a2e;
+    --ink:#132018; --muted:#5f716a; --faint:#8a9a93; --line:#e2eae6; --bg:#f5f8f6; --card:#fff;
+    --amber:#b4530a; --danger:#b42318; --r:16px;
+    --shadow:0 1px 2px rgba(19,32,24,.05),0 8px 24px -16px rgba(19,32,24,.18);
+    --safe-b:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg);color:var(--ink);padding-bottom:calc(90px + var(--safe-b));
+    -webkit-font-smoothing:antialiased}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer;border:0;background:none}
+  h1,h2,h3{letter-spacing:-.015em}
+  .wrap{max-width:720px;margin:0 auto;padding:0 16px}
+  .hidden{display:none!important}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
 
+<style>
+  header.top{background:linear-gradient(165deg,#178050,var(--green-2));color:#fff;
+    padding:calc(14px + env(safe-area-inset-top,0px)) 0 14px}
+  .brandrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .brand{display:flex;align-items:center;gap:9px;min-width:0}
+  .logo{width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.18);
+    display:flex;align-items:center;justify-content:center;font-size:17px;flex:0 0 auto}
+  .brand b{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vlink{background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:7px 13px;
+    font-size:12.5px;font-weight:600;text-decoration:none;white-space:nowrap}
+  .hello{margin-top:14px}
+  .hello h1{margin:0;font-size:23px;font-weight:700;line-height:1.25}
+  .hello p{margin:5px 0 0;font-size:13.5px;opacity:.88}
+  .whereto{display:inline-flex;align-items:center;gap:7px;margin-top:10px;
+    background:rgba(0,0,0,.16);border-radius:999px;padding:7px 12px;max-width:100%}
+  .whereto span{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .whereto button{color:#fff;font-size:12.5px;font-weight:700;text-decoration:underline;opacity:.9;flex:0 0 auto}
+  .closed{margin-top:12px;background:#fff6da;color:#6b4708;border-radius:12px;padding:11px 13px;font-size:13.5px;font-weight:600}
+  nav.tabs{display:flex;gap:4px;margin-top:14px;background:rgba(0,0,0,.18);padding:4px;border-radius:999px}
+  nav.tabs button{flex:1;color:#fff;opacity:.78;padding:9px 6px;border-radius:999px;font-size:13.5px;font-weight:600;position:relative}
+  nav.tabs button[aria-current="true"]{background:#fff;color:var(--green-2);opacity:1}
+  nav.tabs .dot{position:absolute;top:4px;right:10px;width:7px;height:7px;border-radius:50%;background:#ffd166}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div class="brandrow">
+      <div class="brand"><div class="logo">🧺</div><b id="storeName">Community Store</b></div>
+      <a class="vlink" href="/vendor">Vendor login</a>
+    </div>
+    <div class="hello">
+      <h1 id="greeting">Welcome</h1>
+      <p id="tagline">Loading the store…</p>
+      <div class="whereto hidden" id="whereto">
+        <span id="whereToText"></span>
+        <button type="button" id="changeAddr">Change</button>
+      </div>
+    </div>
+    <div id="closedBanner" class="closed hidden">The store is closed right now — browse freely, orders reopen soon.</div>
+    <nav class="tabs">
+      <button data-go="store" aria-current="true">Shop</button>
+      <button data-go="cart">Cart<span class="dot hidden" id="cartDot"></span></button>
+      <button data-go="orders">My orders</button>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .chipbar{position:sticky;top:0;z-index:10;background:var(--bg);
+    box-shadow:0 1px 0 var(--line);padding:12px 0 10px}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:0 16px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;background:#fff;border:1px solid var(--line);border-radius:999px;
+    padding:8px 15px;font-size:13.5px;font-weight:600;color:var(--muted)}
+  .chip[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:14px 0 28px}
+  @media (min-width:560px){.grid{grid-template-columns:repeat(3,1fr)}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;
+    display:flex;flex-direction:column;box-shadow:var(--shadow)}
+  .thumb{aspect-ratio:1/1;background:var(--green-soft);display:flex;align-items:center;justify-content:center;
+    font-size:42px;overflow:hidden;position:relative}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .cbody{padding:11px 11px 12px;display:flex;flex-direction:column;gap:3px;flex:1}
+  .cbody h3{margin:0;font-size:14.5px;font-weight:650;line-height:1.3}
+  .cdesc{font-size:11.5px;color:var(--faint);line-height:1.4;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .cprice{font-size:16px;font-weight:750;margin-top:auto;padding-top:8px}
+  .cprice span{font-size:11.5px;color:var(--faint);font-weight:500}
+  .add{margin-top:9px;width:100%;background:var(--green);color:#fff;border-radius:11px;
+    padding:11px;font-weight:700;font-size:14px}
+  .add:active{background:var(--green-2)}
+  .step{margin-top:9px;display:flex;align-items:center;justify-content:space-between;
+    background:var(--green-soft);border-radius:11px;overflow:hidden}
+  .step button{width:42px;height:42px;font-size:20px;font-weight:700;color:var(--green-ink)}
+  .step b{font-weight:750;font-size:15px}
+  .skel{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  .skel .s1{aspect-ratio:1/1;background:linear-gradient(90deg,#eef3f0,#f7faf8,#eef3f0);
+    background-size:200% 100%;animation:sh 1.2s linear infinite}
+  .skel .s2{height:13px;margin:12px 11px;border-radius:6px;background:#eef3f0}
+  .skel .s3{height:13px;width:50%;margin:0 11px 16px;border-radius:6px;background:#eef3f0}
+  @keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+  .empty{text-align:center;color:var(--muted);padding:52px 24px;font-size:14.5px;line-height:1.6}
+  .empty .ico{font-size:40px;display:block;margin-bottom:10px}
+  .empty strong{display:block;font-size:17.5px;color:var(--ink);margin-bottom:6px}
+</style>
+<main id="viewStore">
+  <div class="chipbar hidden" id="chipbar"><div class="chips" id="chips"></div></div>
+  <div class="wrap"><div class="grid" id="grid"></div></div>
+  <div id="storeEmpty" class="empty hidden"><span class="ico">🧺</span><strong>Nothing listed yet</strong>The vendor hasn’t added any items. Please check back soon.</div>
+</main>
+
+<style>
+  .panel{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:14px 0;box-shadow:var(--shadow)}
+  .panel h2{margin:0 0 12px;font-size:15.5px;font-weight:700}
+  .line{display:flex;gap:11px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+  .line:first-of-type{padding-top:0}
+  .line:last-child{border-bottom:0;padding-bottom:0}
+  .pic{width:50px;height:50px;border-radius:11px;background:var(--green-soft);flex:0 0 auto;
+    display:flex;align-items:center;justify-content:center;font-size:23px;overflow:hidden}
+  .pic img{width:100%;height:100%;object-fit:cover}
+  .linfo{flex:1;min-width:0}
+  .linfo b{display:block;font-size:14.5px;font-weight:650}
+  .linfo small{color:var(--faint);font-size:12px}
+  .amt{font-weight:750;font-size:14.5px;white-space:nowrap}
+  .mini{display:flex;align-items:center;background:var(--green-soft);border-radius:9px}
+  .mini button{width:34px;height:34px;font-size:18px;font-weight:700;color:var(--green-ink)}
+  .mini b{min-width:22px;text-align:center;font-weight:750;font-size:14px}
+  .totals{margin-top:14px;padding-top:13px;border-top:1px dashed var(--line);font-size:14.5px}
+  .totals .r{display:flex;justify-content:space-between;padding:4px 0;color:var(--muted)}
+  .totals .r.grand{color:var(--ink);font-weight:800;font-size:18.5px;padding-top:9px}
+  .cta{width:100%;background:var(--green);color:#fff;border-radius:13px;padding:15px;font-weight:700;font-size:16px}
+  .cta:active{background:var(--green-2)}
+  .cta[disabled]{background:#a6bcb0}
+  .ghost{width:100%;background:#fff;border:1px solid var(--line);color:var(--ink);
+    border-radius:13px;padding:13px;font-weight:650;font-size:14.5px}
+  .codnote{background:var(--green-soft);border-radius:12px;padding:11px 13px;font-size:13px;
+    color:var(--green-ink);margin-top:12px;line-height:1.5}
+  .addrcard{background:var(--green-soft);border-radius:13px;padding:13px;font-size:13.5px;line-height:1.55;color:var(--green-ink)}
+  .addrcard b{display:block;font-size:14.5px;margin-bottom:2px}
+  .addrcard .edit{margin-top:9px;font-size:13px;font-weight:700;text-decoration:underline;color:var(--green-ink)}
+</style>
+<main id="viewCart" class="hidden">
+  <div class="wrap">
+    <div id="cartEmpty" class="empty hidden"><span class="ico">🛒</span><strong>Your cart is empty</strong>Add a few items from the Shop tab and they’ll show up here.</div>
+    <div id="cartFilled" class="hidden">
+      <div class="panel">
+        <h2 id="cartHeading">Your items</h2>
+        <div id="cartLines"></div>
+        <div class="totals" id="cartTotals"></div>
+      </div>
+      <div class="codnote" id="codNote">Cash on delivery</div>
+      <div style="margin:14px 0 26px"><button class="cta" id="toCheckout">Continue to delivery details</button></div>
+    </div>
+  </div>
+</main>
+
+<style>
+  .field{margin-bottom:13px}
+  .field label{display:block;font-size:12.5px;font-weight:650;color:var(--muted);margin-bottom:6px}
+  .field input,.field textarea{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:#fff}
+  .field input:focus,.field textarea:focus{outline:2px solid var(--green);outline-offset:-1px;border-color:var(--green)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .err{background:#fdeceb;color:var(--danger);border-radius:12px;padding:11px 13px;font-size:13.5px;margin-bottom:13px}
+</style>
+<main id="viewCheckout" class="hidden">
+  <div class="wrap">
+    <div class="panel">
+      <h2 id="checkoutHeading">Delivery details</h2>
+      <div id="checkoutErr" class="err hidden"></div>
+
+      <div id="savedBlock" class="hidden">
+        <div class="addrcard">
+          <b id="savedName"></b>
+          <div id="savedPhone"></div>
+          <div id="savedAddr"></div>
+          <button type="button" class="edit" id="editSaved">Change delivery details</button>
+        </div>
+        <div class="field" style="margin-top:13px">
+          <label for="f_note2">Note for the vendor (optional)</label>
+          <input id="f_note2" placeholder="e.g. ring the bell twice">
+        </div>
+        <div class="totals" id="savedTotals"></div>
+        <div class="codnote">Payment: <b>Cash on delivery</b> — please keep change ready.</div>
+        <div style="margin-top:14px"><button class="cta" id="placeSaved">Place order</button></div>
+        <div style="margin-top:9px"><button class="ghost" type="button" data-go="cart">Back to cart</button></div>
+      </div>
+
+      <form id="checkoutForm" novalidate>
+        <div class="field"><label for="f_name">Your name *</label><input id="f_name" autocomplete="name" placeholder="e.g. Riya Sharma" required></div>
+        <div class="field"><label for="f_phone">Phone number *</label><input id="f_phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile" required></div>
+        <div class="field"><label for="f_building">Building / tower *</label><input id="f_building" autocomplete="address-line1" placeholder="e.g. Tower B" required></div>
+        <div class="two">
+          <div class="field"><label for="f_floor">Floor</label><input id="f_floor" inputmode="numeric" placeholder="e.g. 7"></div>
+          <div class="field"><label for="f_house">Flat / house no. *</label><input id="f_house" placeholder="e.g. 704" required></div>
+        </div>
+        <div class="field"><label for="f_landmark">Society / landmark</label><input id="f_landmark" autocomplete="address-line2" placeholder="e.g. Palm Grove Society"></div>
+        <div class="field"><label for="f_note">Note for the vendor</label><textarea id="f_note" rows="2" placeholder="e.g. ring the bell twice"></textarea></div>
+        <div class="totals" id="checkoutTotals"></div>
+        <div class="codnote">Payment: <b>Cash on delivery</b> — please keep change ready.</div>
+        <div style="margin-top:14px"><button class="cta" id="placeBtn" type="submit">Place order</button></div>
+        <div style="margin-top:9px"><button class="ghost" type="button" data-go="cart">Back to cart</button></div>
+      </form>
+    </div>
+  </div>
+</main>
+
+<style>
+  .bill{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px;margin:14px 0;box-shadow:var(--shadow)}
+  .done{text-align:center;padding:4px 0 16px}
+  .done .tick{width:58px;height:58px;border-radius:50%;background:var(--green-soft);color:var(--green);
+    display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 11px}
+  .done b{display:block;font-size:20px}
+  .done small{color:var(--muted);font-size:13.5px}
+  .billhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .billhead h2{margin:0;font-size:15.5px}
+  .billhead small{color:var(--faint);font-size:12.5px;white-space:nowrap}
+  .track{display:flex;margin:16px 0 4px}
+  .track .s{flex:1;text-align:center;position:relative}
+  .track .s i{display:block;width:13px;height:13px;border-radius:50%;background:var(--line);margin:0 auto 6px;position:relative;z-index:2}
+  .track .s::before{content:"";position:absolute;top:6px;left:-50%;width:100%;height:2px;background:var(--line);z-index:1}
+  .track .s:first-child::before{display:none}
+  .track .s span{font-size:10.5px;color:var(--faint);font-weight:650;line-height:1.3;display:block}
+  .track .s.on i{background:var(--green)}
+  .track .s.on::before{background:var(--green)}
+  .track .s.on span{color:var(--green-ink)}
+  .cancelled{background:#fdeceb;color:var(--danger);border-radius:12px;padding:11px 13px;
+    font-size:13.5px;font-weight:650;margin:14px 0 4px;text-align:center}
+  .addr{font-size:13.5px;color:var(--muted);margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);white-space:pre-line;line-height:1.6}
+  .addr b{color:var(--ink);display:block;margin-bottom:3px}
+  .ordrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;
+    border-bottom:1px solid var(--line);width:100%;text-align:left}
+  .ordrow:first-of-type{padding-top:0}
+  .ordrow:last-child{border-bottom:0;padding-bottom:0}
+  .ordrow b{font-size:14.5px;display:block;font-weight:650}
+  .ordrow small{color:var(--faint);font-size:12px}
+  .pill{display:inline-block;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700;margin-top:4px}
+  .p-placed{background:#fff6da;color:#6b4708}
+  .p-confirmed{background:#e3ecff;color:#1d4ed8}
+  .p-out_for_delivery{background:#eee2ff;color:#5b21b6}
+  .p-delivered{background:var(--green-soft);color:var(--green-ink)}
+  .p-cancelled{background:#fdeceb;color:var(--danger)}
+  .paystate{margin-top:10px;border-radius:11px;padding:10px 12px;font-size:13.5px;font-weight:700;text-align:center}
+  .paystate.paid{background:var(--green);color:#fff}
+  .paystate.due{background:#fff6da;color:#6b4708}
+</style>
+<main id="viewBill" class="hidden">
+  <div class="wrap"><div id="billBody"></div>
+    <div style="margin-bottom:26px"><button class="ghost" data-go="store">Back to shop</button></div>
+  </div>
+</main>
+
+<main id="viewOrders" class="hidden">
+  <div class="wrap">
+    <div class="panel" id="profilePanel">
+      <h2>Your details</h2>
+      <p style="margin:-6px 0 12px;font-size:13px;color:var(--faint)">Saved on this phone only, so checkout is one tap next time.</p>
+      <div id="profileView" class="hidden">
+        <div class="addrcard">
+          <b id="pvName"></b>
+          <div id="pvPhone"></div>
+          <div id="pvAddr"></div>
+          <button type="button" class="edit" id="pvEdit">Edit details</button>
+        </div>
+      </div>
+      <form id="profileForm" class="hidden">
+        <div class="field"><label for="pf_name">Your name</label><input id="pf_name" autocomplete="name" placeholder="e.g. Riya Sharma"></div>
+        <div class="field"><label for="pf_phone">Phone number</label><input id="pf_phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile"></div>
+        <div class="field"><label for="pf_building">Building / tower</label><input id="pf_building" placeholder="e.g. Tower B"></div>
+        <div class="two">
+          <div class="field"><label for="pf_floor">Floor</label><input id="pf_floor" inputmode="numeric"></div>
+          <div class="field"><label for="pf_house">Flat / house no.</label><input id="pf_house"></div>
+        </div>
+        <div class="field"><label for="pf_landmark">Society / landmark</label><input id="pf_landmark"></div>
+        <button class="cta" type="submit">Save my details</button>
+      </form>
+    </div>
+    <div id="ordersEmpty" class="empty hidden"><span class="ico">🧾</span><strong>No orders yet</strong>Your orders and bills will appear here.</div>
+    <div class="panel hidden" id="ordersPanel"><h2 id="ordersHeading">Your orders</h2><div id="ordersList"></div></div>
+    <div style="height:20px"></div>
+  </div>
+</main>
+
+<style>
+  .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);
+    padding:11px 16px calc(11px + var(--safe-b));z-index:30;box-shadow:0 -6px 20px -14px rgba(19,32,24,.3)}
+  .bar .inner{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:12px}
+  .bar .sum{flex:1;min-width:0}
+  .bar .sum b{display:block;font-size:16px;font-weight:750}
+  .bar .sum small{color:var(--faint);font-size:12px}
+  .bar button{background:var(--green);color:#fff;border-radius:12px;padding:13px 22px;font-weight:700;font-size:15px}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(100px + var(--safe-b));
+    background:var(--ink);color:#fff;padding:11px 17px;border-radius:999px;font-size:13.5px;z-index:50;
+    opacity:0;pointer-events:none;transition:opacity .18s;max-width:85%;text-align:center}
+  .toast.show{opacity:1}
+</style>
+<div class="bar hidden" id="cartBar">
+  <div class="inner">
+    <div class="sum"><b id="barTotal">₹0</b><small id="barCount">0 items</small></div>
+    <button data-go="cart">View cart</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+  var state = { products: [], settings: null, cart: {}, category: 'All', view: 'store', loading: true };
+  var STATUS_LABEL = { placed:'Order placed', confirmed:'Confirmed', out_for_delivery:'Out for delivery',
+    delivered:'Delivered', cancelled:'Cancelled' };
+  var TRACK = [['placed','Placed'],['confirmed','Confirmed'],['out_for_delivery','On the way'],['delivered','Delivered']];
+
+  function el(id){ return document.getElementById(id); }
+  function lsGet(k, f){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : f; } catch(e){ return f; } }
+  function lsSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+
+  state.cart = lsGet('cs_cart', {}) || {};
+  function saveCart(){ lsSet('cs_cart', state.cart); }
+  function myOrders(){ return lsGet('cs_orders', []) || []; }
+  function addMyOrder(o){ var l = myOrders(); l.unshift(o); lsSet('cs_orders', l.slice(0, 40)); }
+  function profile(){ return lsGet('cs_customer', {}) || {}; }
+  function saveProfile(p){ lsSet('cs_customer', p); }
+  function profileComplete(p){ return !!(p && p.name && p.phone && p.building && p.houseNumber); }
+
+  function rs(p){
+    var n = (Number(p)||0)/100;
+    return '₹' + (Math.round(n*100)%100 === 0 ? n.toFixed(0) : n.toFixed(2));
+  }
+  function firstName(n){ return String(n || '').trim().split(' ')[0] || ''; }
+  function addrLine(p){
+    return ['Flat ' + p.houseNumber, p.floor ? 'Floor ' + p.floor : '', p.building].filter(Boolean).join(', ')
+      + (p.landmark ? ', ' + p.landmark : '');
+  }
+  function greetWord(){
+    var h = new Date().getHours();
+    return h < 12 ? 'Good morning' : (h < 17 ? 'Good afternoon' : 'Good evening');
+  }
+  function toast(msg){
+    var t = el('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove('show'); }, 1800);
+  }
+  function emojiFor(name, category){
+    var n = (name + ' ' + category).toLowerCase();
+    var map = [['apple','🍎'],['banana','🍌'],['mango','🥭'],['grape','🍇'],['orange','🍊'],['lemon','🍋'],
+      ['papaya','🍈'],['watermelon','🍉'],['melon','🍉'],['pineapple','🍍'],['pomegranate','🍎'],['guava','🥝'],
+      ['kiwi','🥝'],['pear','🍐'],['peach','🍑'],['cherry','🍒'],['strawberr','🍓'],['coconut','🥥'],['date','🌴'],
+      ['tomato','🍅'],['potato','🥔'],['onion','🧅'],['carrot','🥕'],['chilli','🌶️'],['cucumber','🥒'],
+      ['spinach','🥬'],['cabbage','🥬'],['corn','🌽'],['garlic','🧄'],['ginger','🫚'],['peas','🫛'],
+      ['milk','🥛'],['curd','🥛'],['paneer','🧀'],['bread','🍞'],['egg','🥚'],['rice','🍚'],['atta','🌾'],
+      ['oil','🫗'],['tea','🍵'],['juice','🧃'],['water','💧'],['vegetable','🥦'],['fruit','🍎']];
+    for (var i=0;i<map.length;i++){ if (n.indexOf(map[i][0]) > -1) return map[i][1]; }
+    return '🛒';
+  }
+  function fmtDate(iso){
+    try { return new Date(iso).toLocaleString(undefined, { day:'numeric', month:'short', hour:'numeric', minute:'2-digit' }); }
+    catch(e){ return String(iso || '').slice(0,16).replace('T',' '); }
+  }
+  function row(box, label, value, cls){
+    var r = document.createElement('div'); r.className = 'r' + (cls ? ' ' + cls : '');
+    var a = document.createElement('span'); a.textContent = label;
+    var b = document.createElement('span'); b.textContent = value;
+    r.appendChild(a); r.appendChild(b); box.appendChild(r);
+  }
+
+  /* ------------------------------ header ------------------------------ */
+  function renderHeader(){
+    var p = profile();
+    var s = state.settings;
+    if (s) el('storeName').textContent = s.storeName;
+    if (p.name){
+      el('greeting').textContent = greetWord() + ', ' + firstName(p.name) + ' 👋';
+      el('tagline').textContent = s && s.tagline ? s.tagline : '';
+    } else {
+      el('greeting').textContent = s ? s.storeName : 'Welcome';
+      el('tagline').textContent = s && s.tagline ? s.tagline : '';
+    }
+    var wt = el('whereto');
+    if (profileComplete(p)){
+      wt.classList.remove('hidden');
+      el('whereToText').textContent = '📍 ' + addrLine(p);
+    } else wt.classList.add('hidden');
+  }
+  el('changeAddr').addEventListener('click', function(){ show('orders'); startProfileEdit(); });
+
+  /* ------------------------------- views ------------------------------ */
+  function show(view){
+    state.view = view;
+    ['Store','Cart','Checkout','Bill','Orders'].forEach(function(v){
+      el('view'+v).classList.toggle('hidden', v.toLowerCase() !== view);
+    });
+    document.querySelectorAll('nav.tabs button').forEach(function(b){
+      var active = b.dataset.go === view || (view === 'checkout' && b.dataset.go === 'cart') ||
+        (view === 'bill' && b.dataset.go === 'orders');
+      b.setAttribute('aria-current', active ? 'true' : 'false');
+    });
+    if (view === 'cart') renderCart();
+    if (view === 'checkout') renderCheckout();
+    if (view === 'orders') renderOrders();
+    renderBar();
+    window.scrollTo(0, 0);
+  }
+  document.addEventListener('click', function(e){
+    var t = e.target.closest('[data-go]');
+    if (!t) return;
+    var dest = t.dataset.go;
+    if (dest === 'cart' && !cartCount()){ show('store'); toast('Your cart is empty'); return; }
+    show(dest);
+  });
+
+  /* -------------------------------- cart ------------------------------ */
+  function cartCount(){ return Object.keys(state.cart).reduce(function(s,k){ return s + state.cart[k]; }, 0); }
+  function cartLines(){
+    var out = [];
+    state.products.forEach(function(p){ if (state.cart[p.id]) out.push({ p:p, qty:state.cart[p.id], lineTotal:p.price*state.cart[p.id] }); });
+    return out;
+  }
+  function itemsTotal(){ return cartLines().reduce(function(s,l){ return s + l.lineTotal; }, 0); }
+  function setQty(id, qty){
+    if (qty <= 0) delete state.cart[id]; else state.cart[id] = Math.min(qty, 99);
+    saveCart(); renderGrid(); renderBar();
+    if (state.view === 'cart') renderCart();
+  }
+  function renderBar(){
+    var c = cartCount();
+    el('cartDot').classList.toggle('hidden', c === 0);
+    el('cartBar').classList.toggle('hidden', !(c > 0 && (state.view === 'store' || state.view === 'orders')));
+    el('barTotal').textContent = rs(itemsTotal());
+    el('barCount').textContent = c + (c === 1 ? ' item' : ' items');
+  }
+
+  /* ------------------------------- store ------------------------------ */
+  function renderSkeletons(){
+    var g = el('grid'); g.textContent = '';
+    for (var i=0;i<4;i++){
+      var d = document.createElement('div'); d.className = 'skel';
+      var a = document.createElement('div'); a.className = 's1';
+      var b = document.createElement('div'); b.className = 's2';
+      var c = document.createElement('div'); c.className = 's3';
+      d.appendChild(a); d.appendChild(b); d.appendChild(c); g.appendChild(d);
+    }
+  }
+  function renderChips(){
+    var cats = ['All'];
+    state.products.forEach(function(p){ if (cats.indexOf(p.category) < 0) cats.push(p.category); });
+    var box = el('chips'); box.textContent = '';
+    el('chipbar').classList.toggle('hidden', cats.length <= 2);
+    if (cats.length <= 2) return;
+    cats.forEach(function(c){
+      var b = document.createElement('button'); b.className = 'chip'; b.textContent = c;
+      b.setAttribute('aria-pressed', state.category === c ? 'true' : 'false');
+      b.addEventListener('click', function(){ state.category = c; renderChips(); renderGrid(); });
+      box.appendChild(b);
+    });
+  }
+  function renderGrid(){
+    if (state.loading) return;
+    var grid = el('grid'); grid.textContent = '';
+    el('storeEmpty').classList.toggle('hidden', state.products.length > 0);
+    state.products
+      .filter(function(p){ return state.category === 'All' || p.category === state.category; })
+      .forEach(function(p){
+        var card = document.createElement('div'); card.className = 'card';
+        var thumb = document.createElement('div'); thumb.className = 'thumb';
+        if (p.image){ var im = document.createElement('img'); im.src = p.image; im.alt = p.name; im.loading = 'lazy'; thumb.appendChild(im); }
+        else thumb.textContent = emojiFor(p.name, p.category);
+        card.appendChild(thumb);
+
+        var body = document.createElement('div'); body.className = 'cbody';
+        var h3 = document.createElement('h3'); h3.textContent = p.name; body.appendChild(h3);
+        if (p.description){ var d = document.createElement('div'); d.className = 'cdesc'; d.textContent = p.description; body.appendChild(d); }
+        var price = document.createElement('div'); price.className = 'cprice'; price.textContent = rs(p.price);
+        var u = document.createElement('span'); u.textContent = ' ' + p.unit; price.appendChild(u);
+        body.appendChild(price);
+
+        var qty = state.cart[p.id] || 0;
+        if (!qty){
+          var add = document.createElement('button'); add.className = 'add'; add.textContent = 'Add';
+          add.addEventListener('click', function(){ setQty(p.id, 1); toast(p.name + ' added to cart'); });
+          body.appendChild(add);
+        } else {
+          var st = document.createElement('div'); st.className = 'step';
+          var mi = document.createElement('button'); mi.textContent = '−'; mi.setAttribute('aria-label','Remove one ' + p.name);
+          mi.addEventListener('click', function(){ setQty(p.id, qty - 1); });
+          var nb = document.createElement('b'); nb.textContent = qty;
+          var pl = document.createElement('button'); pl.textContent = '+'; pl.setAttribute('aria-label','Add one ' + p.name);
+          pl.addEventListener('click', function(){ setQty(p.id, qty + 1); });
+          st.appendChild(mi); st.appendChild(nb); st.appendChild(pl);
+          body.appendChild(st);
+        }
+        card.appendChild(body);
+        grid.appendChild(card);
+      });
+  }
+
+  function renderTotals(box, total){
+    var fee = state.settings ? state.settings.deliveryFee : 0;
+    box.textContent = '';
+    row(box, 'Items total', rs(total));
+    row(box, 'Delivery', fee > 0 ? rs(fee) : 'Free');
+    row(box, 'To pay in cash', rs(total + fee), 'grand');
+  }
+
+  function renderCart(){
+    var lines = cartLines();
+    el('cartEmpty').classList.toggle('hidden', lines.length > 0);
+    el('cartFilled').classList.toggle('hidden', lines.length === 0);
+    if (!lines.length) return;
+    var p = profile();
+    el('cartHeading').textContent = p.name ? firstName(p.name) + '’s basket' : 'Your items';
+    var box = el('cartLines'); box.textContent = '';
+    lines.forEach(function(l){
+      var r = document.createElement('div'); r.className = 'line';
+      var pic = document.createElement('div'); pic.className = 'pic';
+      if (l.p.image){ var im = document.createElement('img'); im.src = l.p.image; im.alt=''; pic.appendChild(im); }
+      else pic.textContent = emojiFor(l.p.name, l.p.category);
+      var info = document.createElement('div'); info.className = 'linfo';
+      var b = document.createElement('b'); b.textContent = l.p.name;
+      var s = document.createElement('small'); s.textContent = rs(l.p.price) + ' ' + l.p.unit;
+      info.appendChild(b); info.appendChild(s);
+      var mini = document.createElement('div'); mini.className = 'mini';
+      var mi = document.createElement('button'); mi.textContent = '−'; mi.setAttribute('aria-label','Remove one ' + l.p.name);
+      mi.addEventListener('click', function(){ setQty(l.p.id, l.qty - 1); });
+      var nb = document.createElement('b'); nb.textContent = l.qty;
+      var pl = document.createElement('button'); pl.textContent = '+'; pl.setAttribute('aria-label','Add one ' + l.p.name);
+      pl.addEventListener('click', function(){ setQty(l.p.id, l.qty + 1); });
+      mini.appendChild(mi); mini.appendChild(nb); mini.appendChild(pl);
+      var amt = document.createElement('div'); amt.className = 'amt'; amt.textContent = rs(l.lineTotal);
+      r.appendChild(pic); r.appendChild(info); r.appendChild(mini); r.appendChild(amt);
+      box.appendChild(r);
+    });
+    renderTotals(el('cartTotals'), itemsTotal());
+    if (state.settings && state.settings.deliveryNote) el('codNote').textContent = state.settings.deliveryNote;
+    var min = state.settings ? state.settings.minOrder : 0;
+    var btn = el('toCheckout');
+    var open = !state.settings || state.settings.isOpen;
+    if (!open){ btn.disabled = true; btn.textContent = 'Store is closed'; }
+    else if (min > 0 && itemsTotal() < min){ btn.disabled = true; btn.textContent = 'Minimum order ' + rs(min); }
+    else { btn.disabled = false; btn.textContent = profileComplete(profile()) ? 'Review and place order' : 'Continue to delivery details'; }
+  }
+  el('toCheckout').addEventListener('click', function(){ show('checkout'); });
+
+  /* ----------------------------- checkout ----------------------------- */
+  var forceForm = false;
+  function renderCheckout(){
+    var p = profile();
+    var useSaved = profileComplete(p) && !forceForm;
+    el('savedBlock').classList.toggle('hidden', !useSaved);
+    el('checkoutForm').classList.toggle('hidden', useSaved);
+    el('checkoutHeading').textContent = useSaved ? 'Confirm your order' : 'Delivery details';
+    if (useSaved){
+      el('savedName').textContent = p.name;
+      el('savedPhone').textContent = p.phone;
+      el('savedAddr').textContent = addrLine(p);
+      renderTotals(el('savedTotals'), itemsTotal());
+    } else {
+      if (p.name && !el('f_name').value) el('f_name').value = p.name;
+      if (p.phone && !el('f_phone').value) el('f_phone').value = p.phone;
+      if (p.building && !el('f_building').value) el('f_building').value = p.building;
+      if (p.floor && !el('f_floor').value) el('f_floor').value = p.floor;
+      if (p.houseNumber && !el('f_house').value) el('f_house').value = p.houseNumber;
+      if (p.landmark && !el('f_landmark').value) el('f_landmark').value = p.landmark;
+      renderTotals(el('checkoutTotals'), itemsTotal());
+    }
+  }
+  el('editSaved').addEventListener('click', function(){ forceForm = true; renderCheckout(); });
+
+  function submitOrder(payload, btn, label){
+    var errBox = el('checkoutErr'); errBox.classList.add('hidden');
+    btn.disabled = true; btn.textContent = 'Placing order…';
+    payload.items = cartLines().map(function(l){ return { id: l.p.id, qty: l.qty }; });
+    fetch('/api/orders', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) })
+      .then(function(r){ return r.json().then(function(j){ return { ok:r.ok, j:j }; }); })
+      .then(function(res){
+        if (!res.ok) throw new Error(res.j && res.j.error ? res.j.error : 'Could not place the order.');
+        saveProfile({ name: payload.name, phone: payload.phone, building: payload.building,
+          floor: payload.floor, houseNumber: payload.houseNumber, landmark: payload.landmark });
+        addMyOrder({ orderNumber: res.j.orderNumber, token: res.j.token,
+          total: res.j.bill.total, createdAt: res.j.bill.createdAt });
+        state.cart = {}; saveCart(); forceForm = false;
+        el('f_note').value = ''; el('f_note2').value = '';
+        renderHeader();
+        renderBill(res.j.bill, true);
+        show('bill');
+      })
+      .catch(function(err){
+        errBox.textContent = err.message; errBox.classList.remove('hidden'); window.scrollTo(0,0);
+      })
+      .finally(function(){ btn.disabled = false; btn.textContent = label; });
+  }
+  el('checkoutForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    submitOrder({
+      name: el('f_name').value, phone: el('f_phone').value, building: el('f_building').value,
+      floor: el('f_floor').value, houseNumber: el('f_house').value,
+      landmark: el('f_landmark').value, note: el('f_note').value,
+    }, el('placeBtn'), 'Place order');
+  });
+  el('placeSaved').addEventListener('click', function(){
+    var p = profile();
+    submitOrder({
+      name: p.name, phone: p.phone, building: p.building, floor: p.floor,
+      houseNumber: p.houseNumber, landmark: p.landmark, note: el('f_note2').value,
+    }, el('placeSaved'), 'Place order');
+  });
+
+  /* ------------------------------- bill ------------------------------- */
+  function renderBill(bill, justPlaced){
+    var root = el('billBody'); root.textContent = '';
+    var box = document.createElement('div'); box.className = 'bill';
+    var c = bill.customer;
+
+    if (justPlaced){
+      var done = document.createElement('div'); done.className = 'done';
+      var tick = document.createElement('div'); tick.className = 'tick'; tick.textContent = '✓';
+      var b = document.createElement('b'); b.textContent = 'Thank you, ' + firstName(c.name) + '!';
+      var s = document.createElement('small'); s.textContent = 'Your order is with the vendor.';
+      done.appendChild(tick); done.appendChild(b); done.appendChild(s); box.appendChild(done);
+    }
+
+    var head = document.createElement('div'); head.className = 'billhead';
+    var h = document.createElement('h2'); h.textContent = 'Bill · ' + bill.orderNumber;
+    var when = document.createElement('small'); when.textContent = fmtDate(bill.createdAt);
+    head.appendChild(h); head.appendChild(when); box.appendChild(head);
+
+    if (bill.status === 'cancelled'){
+      var cn = document.createElement('div'); cn.className = 'cancelled';
+      cn.textContent = 'This order was cancelled.'; box.appendChild(cn);
+    } else {
+      var reached = TRACK.map(function(t){ return t[0]; }).indexOf(bill.status);
+      var tr = document.createElement('div'); tr.className = 'track';
+      TRACK.forEach(function(t, i){
+        var s2 = document.createElement('div'); s2.className = 's' + (i <= reached ? ' on' : '');
+        var dot = document.createElement('i');
+        var lab = document.createElement('span'); lab.textContent = t[1];
+        s2.appendChild(dot); s2.appendChild(lab); tr.appendChild(s2);
+      });
+      box.appendChild(tr);
+    }
+
+    var items = document.createElement('div'); items.style.marginTop = '14px';
+    bill.items.forEach(function(i){
+      var r = document.createElement('div'); r.className = 'line';
+      var info = document.createElement('div'); info.className = 'linfo';
+      var nb = document.createElement('b'); nb.textContent = i.name;
+      var ns = document.createElement('small'); ns.textContent = i.qty + ' × ' + rs(i.price) + ' ' + i.unit;
+      info.appendChild(nb); info.appendChild(ns);
+      var amt = document.createElement('div'); amt.className = 'amt'; amt.textContent = rs(i.lineTotal);
+      r.appendChild(info); r.appendChild(amt); items.appendChild(r);
+    });
+    box.appendChild(items);
+
+    var totals = document.createElement('div'); totals.className = 'totals';
+    row(totals, 'Items total', rs(bill.itemsTotal));
+    row(totals, 'Delivery', bill.deliveryFee > 0 ? rs(bill.deliveryFee) : 'Free');
+    var paidNow = bill.paymentStatus === 'paid';
+    row(totals, paidNow ? 'Total paid (cash)' : 'Total payable (cash)', rs(bill.total), 'grand');
+    if (bill.status !== 'cancelled'){
+      var pay = document.createElement('div');
+      pay.className = 'paystate ' + (paidNow ? 'paid' : 'due');
+      pay.textContent = paidNow ? '✓ Payment received — thank you!' : 'Payment due: ' + rs(bill.total) + ' in cash on delivery';
+      totals.appendChild(pay);
+    }
+    box.appendChild(totals);
+
+    var addr = document.createElement('div'); addr.className = 'addr';
+    var parts = [c.name, c.phone, addrLine(c), c.note ? 'Note: ' + c.note : ''].filter(Boolean);
+    var ab = document.createElement('b'); ab.textContent = 'Delivering to';
+    addr.appendChild(ab); addr.appendChild(document.createTextNode(parts.join('\n')));
+    box.appendChild(addr);
+
+    if (bill.deliveryNote){
+      var note = document.createElement('div'); note.className = 'codnote'; note.textContent = bill.deliveryNote;
+      box.appendChild(note);
+    }
+    root.appendChild(box);
+
+    var copy = document.createElement('button'); copy.className = 'ghost';
+    copy.textContent = 'Copy bill as text'; copy.style.marginBottom = '10px';
+    copy.addEventListener('click', function(){
+      var lines = ['Order ' + bill.orderNumber + ' · ' + (bill.storeName || 'Store')];
+      bill.items.forEach(function(i){ lines.push(i.qty + ' × ' + i.name + ' — ' + rs(i.lineTotal)); });
+      lines.push('Total (cash): ' + rs(bill.total));
+      lines.push(parts.join(' | '));
+      try {
+        navigator.clipboard.writeText(lines.join('\n'))
+          .then(function(){ toast('Bill copied'); }, function(){ toast('Could not copy'); });
+      } catch(e){ toast('Could not copy'); }
+    });
+    root.appendChild(copy);
+
+    if (bill.contactPhone){
+      var call = document.createElement('div');
+      call.style.cssText = 'font-size:13.5px;color:var(--faint);margin-bottom:14px;text-align:center';
+      call.textContent = 'Questions? Call the vendor: ' + bill.contactPhone;
+      root.appendChild(call);
+    }
+  }
+
+  function openOrder(orderNumber, token){
+    fetch('/api/orders/' + encodeURIComponent(orderNumber) + '?token=' + encodeURIComponent(token))
+      .then(function(r){ return r.json().then(function(j){ return { ok:r.ok, j:j }; }); })
+      .then(function(res){
+        if (!res.ok) throw new Error(res.j.error || 'Could not load the bill.');
+        renderBill(res.j.bill, false); show('bill');
+      })
+      .catch(function(err){ toast(err.message); });
+  }
+
+  /* ---------------------------- my orders ----------------------------- */
+  function startProfileEdit(){
+    var p = profile();
+    el('pf_name').value = p.name || ''; el('pf_phone').value = p.phone || '';
+    el('pf_building').value = p.building || ''; el('pf_floor').value = p.floor || '';
+    el('pf_house').value = p.houseNumber || ''; el('pf_landmark').value = p.landmark || '';
+    el('profileForm').classList.remove('hidden');
+    el('profileView').classList.add('hidden');
+  }
+  el('pvEdit').addEventListener('click', startProfileEdit);
+  el('profileForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    saveProfile({
+      name: el('pf_name').value.trim(), phone: el('pf_phone').value.trim(),
+      building: el('pf_building').value.trim(), floor: el('pf_floor').value.trim(),
+      houseNumber: el('pf_house').value.trim(), landmark: el('pf_landmark').value.trim(),
+    });
+    renderHeader(); renderProfile(); toast('Details saved');
+  });
+  function renderProfile(){
+    var p = profile();
+    if (profileComplete(p)){
+      el('pvName').textContent = p.name;
+      el('pvPhone').textContent = p.phone;
+      el('pvAddr').textContent = addrLine(p);
+      el('profileView').classList.remove('hidden');
+      el('profileForm').classList.add('hidden');
+    } else {
+      el('profileView').classList.add('hidden');
+      el('profileForm').classList.remove('hidden');
+      var f = profile();
+      if (f.name && !el('pf_name').value) el('pf_name').value = f.name;
+    }
+  }
+  function renderOrders(){
+    renderProfile();
+    var p = profile();
+    var list = myOrders();
+    el('ordersHeading').textContent = p.name ? firstName(p.name) + '’s orders' : 'Your orders';
+    el('ordersEmpty').classList.toggle('hidden', list.length > 0);
+    el('ordersPanel').classList.toggle('hidden', list.length === 0);
+    var box = el('ordersList'); box.textContent = '';
+    list.forEach(function(o){
+      var r = document.createElement('button'); r.className = 'ordrow';
+      var left = document.createElement('div');
+      var b = document.createElement('b'); b.textContent = 'Order ' + o.orderNumber;
+      var s = document.createElement('small'); s.textContent = fmtDate(o.createdAt);
+      left.appendChild(b); left.appendChild(s);
+      if (o.status){
+        var pill = document.createElement('span'); pill.className = 'pill p-' + o.status;
+        pill.textContent = STATUS_LABEL[o.status] || o.status;
+        left.appendChild(document.createElement('br')); left.appendChild(pill);
+      }
+      var right = document.createElement('div'); right.className = 'amt'; right.textContent = rs(o.total);
+      r.appendChild(left); r.appendChild(right);
+      r.addEventListener('click', function(){ openOrder(o.orderNumber, o.token); });
+      box.appendChild(r);
+    });
+    refreshOrderStatuses();
+  }
+  function refreshOrderStatuses(){
+    var list = myOrders();
+    var pending = list.filter(function(o){ return o.status !== 'delivered' && o.status !== 'cancelled'; }).slice(0, 6);
+    if (!pending.length) return;
+    Promise.all(pending.map(function(o){
+      return fetch('/api/orders/' + encodeURIComponent(o.orderNumber) + '?token=' + encodeURIComponent(o.token))
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(j){ return j ? { n:o.orderNumber, s:j.bill.status } : null; })
+        .catch(function(){ return null; });
+    })).then(function(results){
+      var changed = false;
+      var all = myOrders();
+      results.forEach(function(res){
+        if (!res) return;
+        all.forEach(function(o){ if (o.orderNumber === res.n && o.status !== res.s){ o.status = res.s; changed = true; } });
+      });
+      if (changed){ lsSet('cs_orders', all); if (state.view === 'orders') renderOrders(); }
+    });
+  }
+
+  /* -------------------------------- boot ------------------------------ */
+  function load(){
+    renderSkeletons();
+    fetch('/api/store').then(function(r){ return r.json(); }).then(function(data){
+      state.settings = data.settings;
+      state.products = data.products || [];
+      state.loading = false;
+      document.title = data.settings.storeName;
+      el('closedBanner').classList.toggle('hidden', data.settings.isOpen);
+      var valid = {};
+      state.products.forEach(function(p){ if (state.cart[p.id]) valid[p.id] = state.cart[p.id]; });
+      state.cart = valid; saveCart();
+      renderHeader(); renderChips(); renderGrid(); renderBar();
+      if (state.view === 'cart') renderCart();
+    }).catch(function(){
+      state.loading = false;
+      el('grid').textContent = '';
+      el('tagline').textContent = 'Could not load the store — check your connection and refresh.';
+    });
+  }
+  renderHeader();
+  load();
+  show('store');
+})();
+</script>
+</body>
+</html>
