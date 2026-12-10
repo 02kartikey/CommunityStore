@@ -1,0 +1,19 @@
+{
+  "name": "community-store",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mobile-first community store: vendor panel + customer ordering, cash on delivery",
+  "main": "src/server.js",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.5.0",
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  }
+}
