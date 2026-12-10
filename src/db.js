@@ -79,15 +79,33 @@ async function addColumnIfMissing(table, column, definition) {
   if (!cols.includes(column)) sqlite.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
 }
 
+/**
+ * Works with Neon, Render (internal or external URL), Supabase and local Postgres.
+ * - No sslmode in the URL: TLS without certificate checks for remote hosts (Render's
+ *   internal network uses self-signed certs), plain connection for localhost.
+ * - sslmode=require/prefer/allow: treated the way psql/libpq does (encrypt, don't verify),
+ *   instead of node-postgres' stricter default that rejects self-signed certs.
+ * - sslmode=verify-full / verify-ca / disable: respected as written.
+ */
+function pgConnectionConfig(url) {
+  let u;
+  try { u = new URL(url); } catch (_) { return { connectionString: url }; }
+  const host = u.hostname;
+  const local = host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '[::1]';
+  const mode = (u.searchParams.get('sslmode') || '').toLowerCase();
+  if (!mode) {
+    return { connectionString: url, ssl: local ? false : { rejectUnauthorized: false } };
+  }
+  if (['require', 'prefer', 'allow'].includes(mode) && !u.searchParams.has('uselibpqcompat')) {
+    u.searchParams.set('uselibpqcompat', 'true');
+  }
+  return { connectionString: u.toString() };
+}
+
 async function init() {
   if (isPg) {
     const { Pool } = require('pg');
-    const needsSsl = !/localhost|127\.0\.0\.1/.test(DATABASE_URL);
-    pgPool = new Pool({
-      connectionString: DATABASE_URL,
-      ssl: needsSsl ? { rejectUnauthorized: false } : false,
-      max: 5,
-    });
+    pgPool = new Pool({ ...pgConnectionConfig(DATABASE_URL), max: 5 });
   } else {
     const Database = require('better-sqlite3');
     const dir = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
